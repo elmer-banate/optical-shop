@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Branch {
+  id           Int           @id @default(autoincrement())
+  name         String
+  address      String        @default("")
+  phone        String        @default("")
+  users        User[]
+  stocks       Stock[]
+  sales        Sale[]
+  expenses     Expense[]
+  appointments Appointment[]
+  exams        Examination[]
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String
+  email    String  @unique
+  password String
+  role     String  @default("STAFF") // ADMIN | STAFF
+  branchId Int
+  branch   Branch  @relation(fields: [branchId], references: [id])
+}
+
+model Patient {
+  id           Int           @id @default(autoincrement())
+  firstName    String
+  lastName     String
+  birthDate    DateTime?
+  gender       String        @default("")
+  phone        String        @default("")
+  email        String        @default("")
+  address      String        @default("")
+  notes        String        @default("")
+  caseHistory  String        @default("")
+  medicalHistory String      @default("")
+  createdAt    DateTime      @default(now())
+  exams        Examination[]
+  sales        Sale[]
+  appointments Appointment[]
+}
+
+model Examination {
+  id        Int      @id @default(autoincrement())
+  patientId Int
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  branchId  Int
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  date      DateTime @default(now())
+  examiner  String   @default("")
+  complaint String   @default("")
+  history   String   @default("")
+  caseHistory String?
+  medicalHistory String?
+  // Right Eye (OD)
+  odSph     String   @default("")
+  odCyl     String   @default("")
+  odAxis    String   @default("")
+  odAdd     String   @default("")
+  odVa      String   @default("")
+  // Left Eye (OS)
+  osSph     String   @default("")
+  osCyl     String   @default("")
+  osAxis    String   @default("")
+  osAdd     String   @default("")
+  osVa      String   @default("")
+  pd        String   @default("")
+  iopOd     String   @default("")
+  iopOs     String   @default("")
+  diagnosis String   @default("")
+  advice    String   @default("")
+  nextVisit DateTime?
+  unaidedOdVa String @default("")
+  unaidedOsVa String @default("")
+  pinholeOdVa String @default("")
+  pinholeOsVa String @default("")
+  coverTestOd String @default("")
+  coverTestOs String @default("")
+  refractionOdSph String @default("")
+  refractionOdCyl String @default("")
+  refractionOdAxis String @default("")
+  refractionOdAdd String @default("")
+  refractionOdVa String @default("")
+  refractionOsSph String @default("")
+  refractionOsCyl String @default("")
+  refractionOsAxis String @default("")
+  refractionOsAdd String @default("")
+  refractionOsVa String @default("")
+  prism String @default("")
+  tint String @default("")
+  lensType String @default("")
+  clOd String @default("")
+  clOs String @default("")
+  clOdVa String @default("")
+  clOsVa String @default("")
+  clBaseCurve String @default("")
+  clDiameter String @default("")
+  clType String @default("")
+  clPrescriptionType String @default("")
+  phoriaTest String @default("")
+  npa String @default("")
+  nra String @default("")
+  npc String @default("")
+  colorVision String @default("")
+  remarks String @default("")
+}
+
+model Product {
+  id        Int       @id @default(autoincrement())
+  sku       String    @unique
+  name      String
+  category  String    @default("FRAME") // FRAME | LENS | CONTACT | SOLUTION | ACCESSORY | SERVICE
+  brand     String    @default("")
+  cost      Float     @default(0)
+  price     Float     @default(0)
+  reorderAt Int       @default(5)
+  active    Boolean   @default(true)
+  stocks    Stock[]
+  moves     StockMovement[]
+  items     SaleItem[]
+}
+
+model Stock {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branchId  Int
+  branch    Branch  @relation(fields: [branchId], references: [id])
+  qty       Int     @default(0)
+
+  @@unique([productId, branchId])
+}
+
+model StockMovement {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  branchId  Int
+  qty       Int
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Sale {
+  id        Int        @id @default(autoincrement())
+  number    String     @unique
+  branchId  Int
+  branch    Branch     @relation(fields: [branchId], references: [id])
+  patientId Int?
+  patient   Patient?   @relation(fields: [patientId], references: [id])
+  customerName String  @default("")
+  createdAt DateTime   @default(now())
+  discount  Float      @default(0)
+  total     Float      @default(0)
+  paid      Float      @default(0)
+  method    String     @default("CASH") // CASH | GCASH | CARD | BANK
+  status    String     @default("OPEN") // OPEN (balance) | PAID | VOID
+  items     SaleItem[]
+  payments  Payment[]
+}
+
+model SaleItem {
+  id        Int     @id @default(autoincrement())
+  saleId    Int
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  qty       Int
+  price     Float
+  cost      Float   @default(0)
+}
+
+model Payment {
+  id        Int      @id @default(autoincrement())
+  saleId    Int
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  amount    Float
+  method    String   @default("CASH")
+  createdAt DateTime @default(now())
+}
+
+model Expense {
+  id        Int      @id @default(autoincrement())
+  branchId  Int
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  date      DateTime @default(now())
+  category  String
+  note      String   @default("")
+  amount    Float
+}
+
+model Appointment {
+  id        Int      @id @default(autoincrement())
+  patientId Int
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  branchId  Int
+  branch    Branch   @relation(fields: [branchId], references: [id])
+  at        DateTime
+  type      String   @default("EXAM") // EXAM | FOLLOWUP | PICKUP | ADJUSTMENT
+  status    String   @default("SCHEDULED") // SCHEDULED | DONE | CANCELLED | NOSHOW
+  notes     String   @default("")
+  reminders Reminder[]
+}
+
+model Reminder {
+  id            Int         @id @default(autoincrement())
+  appointmentId Int
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  channel       String
+  message       String
+  sentAt        DateTime    @default(now())
+}

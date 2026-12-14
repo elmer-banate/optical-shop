@@ -1,0 +1,2 @@
+ALTER TABLE "Examination" ADD COLUMN "npa" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Examination" ADD COLUMN "clPrescriptionType" TEXT NOT NULL DEFAULT '';

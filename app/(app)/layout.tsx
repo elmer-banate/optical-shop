@@ -3,7 +3,7 @@ import ClinicIcon from "@/components/ClinicIcon";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { currentBranchId, destroySession, requireUser } from "@/lib/auth";
+import { currentBranchId, destroySession, isAdminRole, requireUser } from "@/lib/auth";
 
 const links = [
   ["/", "Dashboard"],
@@ -41,11 +41,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div><div className="brand-name">PreSight<span>.</span></div><div className="brand-caption">OPTICAL CLINIC</div></div>
         </div>
         <div className="nav-caption">WORKSPACE</div>
-        <NavMenu links={links} />
+        <NavMenu links={isAdminRole(user.role) ? [...links, ["/users", "Users"]] : links} />
         <div className="sidebar-footer">
           <div className="branch-panel">
             <div id="branch-label" className="branch-label">Current branch</div>
-            {user.role === "ADMIN" ? (
+            {isAdminRole(user.role) ? (
               <form action={setBranch} className="flex gap-2">
                 <select id="working-branch" aria-labelledby="branch-label" name="branch" defaultValue={branchId} className="branch-select">
                   {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
@@ -58,7 +58,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
           <div className="sidebar-user">
             <span className="user-avatar">{user.name.slice(0, 1).toUpperCase()}</span>
-            <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold text-white">{user.name}</div><div className="text-xs text-slate-400">{user.role === "ADMIN" ? "Administrator" : "Clinic staff"}</div></div>
+            <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold text-white">{user.name}</div><div className="text-xs text-slate-400">{isAdminRole(user.role) ? "Administrator" : "Clinic staff"}</div></div>
             <form action={logout}><button className="signout-button">Sign out</button></form>
           </div>
         </div>

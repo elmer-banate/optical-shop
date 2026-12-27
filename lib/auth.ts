@@ -31,10 +31,15 @@ export async function requireUser() {
   return u;
 }
 
+/** Admins and superusers have full access; superusers are hidden from other admins in user management. */
+export function isAdminRole(role: string) {
+  return role === "ADMIN" || role === "SUPERUSER";
+}
+
 /** Current working branch: staff are locked to theirs, admins may switch via cookie. */
 export async function currentBranchId() {
   const u = await requireUser();
-  if (u.role !== "ADMIN") return u.branchId;
+  if (!isAdminRole(u.role)) return u.branchId;
   const c = Number((await cookies()).get("branch")?.value);
   if (c && (await db.branch.findUnique({ where: { id: c } }))) return c;
   return u.branchId;
@@ -42,6 +47,6 @@ export async function currentBranchId() {
 
 export async function requireAdmin() {
   const u = await requireUser();
-  if (u.role !== "ADMIN") redirect("/");
+  if (!isAdminRole(u.role)) redirect("/");
   return u;
 }

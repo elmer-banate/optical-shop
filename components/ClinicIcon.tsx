@@ -8,6 +8,7 @@ const paths = {
   sales: "M6 3h12v18l-3-2-3 2-3-2-3 2Z M9 7h6 M9 11h6 M9 15h3",
   finance: "M3 21h18 M6 17v-5 M12 17V3 M18 17V8",
   reports: "M3 3v18h18 M6 15l5-5 4 3 6-8",
+  users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z M17 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87",
 } as const;
 
 export type ClinicIconName = keyof typeof paths;

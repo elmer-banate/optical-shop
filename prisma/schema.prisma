@@ -25,7 +25,7 @@ model User {
   name     String
   email    String  @unique
   password String
-  role     String  @default("STAFF") // ADMIN | STAFF
+  role     String  @default("STAFF") // SUPERUSER | ADMIN | STAFF
   branchId Int
   branch   Branch  @relation(fields: [branchId], references: [id])
 }

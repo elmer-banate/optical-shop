@@ -1,3 +1,25 @@
+# Vercel demo with Turso
+
+Use an empty Turso database and fictional records only. Set these server-only
+variables in Vercel for the deployment environment. Keep secrets out of Git.
+
+- TURSO_DATABASE_URL (libsql://...)
+- TURSO_AUTH_TOKEN (write access)
+- SESSION_SECRET (at least 32 random characters)
+- DEMO_ADMIN_PASSWORD (at least 16 characters for the first deployment)
+
+Use separate databases for previews or disable previews. Leave Vercel system
+environment variables enabled. The repository build command generates Prisma
+Client, applies SQLite migrations through libSQL and creates demo@optical.local
+as superuser with one branch if there are no users. The password variable
+does not reset existing accounts. The demo starts without sample inventory.
+Product photos are stored in Turso. Local records and files stay local.
+
+The Turso runner tracks applied folders in _demo_migrations. Use Prisma-generated
+SQL with one statement terminator per line. Test migrations with
+`npx tsx --test prisma/setup-demo.test.ts`. The regular Prisma CLI and seed,
+reset and reset-admin scripts target local SQLite only.
+
 # Deploying to a Local Linux Server
 
 This is a self-contained Next.js + SQLite app. **No Docker or database server required** — the database is a single file (`prisma/dev.db`).

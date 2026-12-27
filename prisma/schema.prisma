@@ -114,6 +114,7 @@ model Examination {
 }
 
 model Product {
+  image     ProductImage?
   id        Int       @id @default(autoincrement())
   sku       String    @unique
   name      String
@@ -126,6 +127,13 @@ model Product {
   stocks    Stock[]
   moves     StockMovement[]
   items     SaleItem[]
+}
+
+model ProductImage {
+  productId Int     @id
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  data      Bytes
+  version   String
 }
 
 model Stock {

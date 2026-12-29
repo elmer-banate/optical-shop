@@ -10,11 +10,11 @@ export function Pos({ products, patients, patientId, action }: {
   const [cart, setCart] = useState<Record<number, number>>({});
   const [q, setQ] = useState("");
   const [pid, setPid] = useState(patientId ? String(patientId) : "");
-  const [discount, setDiscount] = useState(0);
   const [paid, setPaid] = useState<string>("");
   const lines = products.filter((p) => cart[p.id]);
-  const sub = lines.reduce((a, p) => a + p.price * cart[p.id], 0);
-  const total = Math.max(0, sub - discount);
+  const total = lines.reduce((a, p) => a + p.price * cart[p.id], 0);
+  const downpayment = paid === "" ? total : Math.min(total, Math.max(0, Number(paid) || 0));
+  const balance = total - downpayment;
   const add = (p: P, d = 1) => setCart((c) => {
     const n = (c[p.id] ?? 0) + d;
     const { [p.id]: _, ...rest } = c;
@@ -46,10 +46,9 @@ export function Pos({ products, patients, patientId, action }: {
             <td className="whitespace-nowrap"><button type="button" onClick={() => add(p, -1)} className="px-2">−</button>{cart[p.id]}<button type="button" onClick={() => add(p)} disabled={!p.service && p.qty <= cart[p.id]} className="px-2">+</button></td>
             <td className="text-right">{peso(p.price * cart[p.id])}</td></tr>))}</tbody></table>
         <div className="grid grid-cols-2 gap-2">
-          <div><label className="lbl">Discount (₱)</label><input name="discount" type="number" min={0} value={discount} onChange={(e) => setDiscount(Number(e.target.value) || 0)} className="inp" /></div>
-          <div><label className="lbl">Payment method</label><select name="method" className="inp"><option>CASH</option><option>GCASH</option><option>CARD</option><option>BANK</option></select></div>
-          <div className="col-span-2"><label className="lbl">Amount paid now (leave empty = full; lower = down payment)</label>
-            <input name="paid" type="number" min={0} value={paid} placeholder={String(total)} onChange={(e) => setPaid(e.target.value)} className="inp" /></div>
+          <div><label htmlFor="downpayment" className="lbl">Downpayment (₱)</label><input id="downpayment" name="paid" type="number" min={0} max={total} step="0.01" value={paid} placeholder={String(total)} onChange={(e) => setPaid(e.target.value)} className="inp" /><p className="mt-1 text-xs text-slate-500">Leave empty for full payment.</p></div>
+          <div><label htmlFor="balance" className="lbl">Balance (₱)</label><input id="balance" value={peso(balance)} readOnly className="inp" /></div>
+          <div className="col-span-2"><label className="lbl">Payment method</label><select name="method" className="inp"><option>CASH</option><option>GCASH</option><option>CARD</option><option>BANK</option></select></div>
         </div>
         <div className="text-right text-lg font-bold">Total {peso(total)}</div>
         <button className="btn w-full" disabled={!lines.length}>Complete sale</button>

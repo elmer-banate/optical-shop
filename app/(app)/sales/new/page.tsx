@@ -34,7 +34,7 @@ async function createSale(fd: FormData) {
     const sale = await tx.sale.create({
       data: {
         number: `OR-${String(count + 1).padStart(6, "0")}`, branchId, patientId, customerName, discount, total, paid, method,
-        status: paid >= total ? "PAID" : "OPEN",
+        status: paid >= total ? "PAID" : "OPEN", poDate: new Date(),
         items: { create: lines.map(({ productId, qty, price, cost }) => ({ productId, qty, price, cost })) },
         payments: paid > 0 ? { create: { amount: paid, method } } : undefined,
       },

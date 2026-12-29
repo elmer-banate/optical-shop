@@ -1,5 +1,5 @@
 import NavMenu from "@/components/NavMenu";
-import ClinicIcon from "@/components/ClinicIcon";
+import Image from "next/image";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -37,8 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <a href="#main-content" className="skip-link no-print">Skip to content</a>
       <aside className="clinic-sidebar no-print">
         <div className="clinic-brand">
-          <span className="brand-mark"><ClinicIcon name="Eye" className="h-7 w-7" /></span>
-          <div><div className="brand-name">PreSight<span>.</span></div><div className="brand-caption">OPTICAL CLINIC</div></div>
+          <Image src="/presight-logo.jpeg" alt="" width={1182} height={907} className="clinic-logo" priority />
         </div>
         <div className="nav-caption">WORKSPACE</div>
         <NavMenu links={isAdminRole(user.role) ? [...links, ["/users", "Users"]] : links} />

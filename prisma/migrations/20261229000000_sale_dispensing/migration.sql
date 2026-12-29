@@ -1,0 +1,3 @@
+ALTER TABLE "Sale" ADD COLUMN "poDate" DATETIME;
+ALTER TABLE "Sale" ADD COLUMN "dispensingStatus" TEXT NOT NULL DEFAULT 'PENDING';
+UPDATE "Sale" SET "poDate" = "createdAt";

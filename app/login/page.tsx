@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import Image from "next/image";
 import ClinicIcon from "@/components/ClinicIcon";
 import LoginPassword from "@/components/LoginPassword";
 import { redirect } from "next/navigation";
@@ -18,7 +19,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   return (
     <main className="login-shell">
       <section className="login-story" aria-label="PreSight Optical Clinic">
-        <div className="clinic-brand"><span className="brand-mark"><ClinicIcon name="Eye" className="h-7 w-7" /></span><div><div className="brand-name">PreSight<span>.</span></div><div className="brand-caption">OPTICAL CLINIC</div></div></div>
+        <div className="clinic-brand"><Image src="/presight-logo.jpeg" alt="PreSight Optical Clinic" width={1182} height={907} className="clinic-logo" priority /></div>
         <div>
           <div className="login-illustration"><ClinicIcon name="Eye" className="h-16 w-16" /></div>
           <h2>A clearer view.<br />Better care.</h2>

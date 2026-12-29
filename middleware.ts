@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
 export async function middleware(req: NextRequest) {
+  if (req.nextUrl.pathname === "/presight-logo.jpeg") return NextResponse.next();
   const t = req.cookies.get("session")?.value;
   try {
     if (!t) throw 0;

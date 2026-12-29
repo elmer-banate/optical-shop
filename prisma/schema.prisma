@@ -165,6 +165,9 @@ model Sale {
   patientId Int?
   patient   Patient?   @relation(fields: [patientId], references: [id])
   customerName String  @default("")
+  poDate    DateTime?
+  expectedPickupDate DateTime?
+  dispensingStatus String @default("PENDING")
   createdAt DateTime   @default(now())
   discount  Float      @default(0)
   total     Float      @default(0)
